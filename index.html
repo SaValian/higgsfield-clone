@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clone Studio — Free AI Video</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0b1020;color:#eef2ff}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:#111936;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:24px}.badge{background:#22c55e;color:#04120a;padding:5px 10px;border-radius:999px;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px}button{background:#24315f;color:white;border:1px solid #3b4a85;padding:10px 14px;border-radius:10px;cursor:pointer}
+button.active,button.primary{background:#7c3aed}main{padding:0 20px 40px;max-width:1180px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{background:#151f42;border:1px solid #2a3868;border-radius:16px;padding:16px}
+label{display:block;margin:12px 0 5px;color:#b9c4ff}input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #34457c;background:#0d1530;color:white}
+textarea{min-height:90px}.out{white-space:pre-wrap;background:#070c1d;padding:14px;border-radius:12px;min-height:100px}
+.preset{cursor:pointer}.preset:hover{border-color:#8b5cf6}.small{color:#aab6e8;font-size:14px}.hidden{display:none}
+.stage{height:320px;border-radius:18px;background:linear-gradient(135deg,#312e81,#db2777,#f59e0b);display:flex;align-items:end;padding:20px;font-size:28px;font-weight:800;overflow:hidden}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.18)}}.anim{animation:zoom 5s ease-in-out infinite alternate}
+</style></head><body>
+<header><h1>🎬 Clone Studio</h1><span class="badge">$0 • No credits</span></header>
+<nav id="tabs"></nav>
+<main>
+<section id="studio">
+<div class="stage"><div id="stageText" class="anim">Your shot here</div></div>
+<label>Scene / idea</label><textarea id="scene">A young man walks through Kaduna market at golden hour, smiling at camera</textarea>
+<div class="grid">
+<div><label>Camera preset</label><select id="camera"></select></div>
+<div><label>Style</label><select id="style"><option>Cinematic</option><option>UGC phone</option><option>Anime</option><option>Documentary</option><option>Music video</option></select></div>
+<div><label>Aspect</label><select id="aspect"><option>9:16 vertical</option><option>16:9 wide</option><option>1:1 square</option></select></div>
+<div><label>Duration</label><select id="duration"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></div>
+</div>
+<label>Character lock (Soul ID)</label><input id="character" value="Same character every shot: Nigerian man, short black hair, navy shirt, warm smile">
+<p><button class="primary" onclick="buildPrompt()">Build prompt</button> <button onclick="copyOut()">Copy prompt</button> <button onclick="saveProject()">Save to Supabase / browser</button></p>
+<div class="out" id="output">Prompt will show here.</div>
+<h2>Camera presets</h2><div class="grid" id="presets"></div>
+</section>
+
+<section id="storyboard" class="hidden"><h2>Storyboard planner</h2>
+<label>Story idea</label><textarea id="story">A shop owner loses customers from slow replies, then fixes follow-up and sales grow.</textarea>
+<label>Number of shots</label><input id="shots" type="number" value="5" min="2" max="12">
+<p><button class="primary" onclick="makeStoryboard()">Make shot list</button></p><div class="out" id="storyOut"></div></section>
+
+<section id="ugc" class="hidden"><h2>UGC / Marketing studio</h2>
+<label>Product or service</label><input id="product" value="Alderhaven follow-up system for service businesses">
+<label>Problem</label><input id="problem" value="Businesses lose ready buyers because replies are slow">
+<label>Call to action</label><input id="cta" value="Request a demo today">
+<p><button class="primary" onclick="makeUGC()">Make UGC script</button></p><div class="out" id="ugcOut"></div></section>
+
+<section id="router" class="hidden"><h2>Free engines router</h2>
+<p class="small">Pick best free tool. Mark dry when daily limit finishes. Saved in your browser.</p>
+<label>Job type</label><select id="job"><option>Best quality</option><option>Client-safe / commercial</option><option>Talking / lipsync</option><option>Fast draft</option></select>
+<p><button class="primary" onclick="route()">Find route</button></p><div class="grid" id="engines"></div></section>
+
+<section id="settings" class="hidden"><h2>Supabase settings</h2>
+<p class="small">Project URL is filled. Paste publishable / anon key only. Never paste secret key here.</p>
+<label>NEXT_PUBLIC_SUPABASE_URL</label><input id="sbUrl" value="https://qooprspkiuugigicbmgp.supabase.co">
+<label>NEXT_PUBLIC_SUPABASE_ANON_KEY</label><input id="sbKey" placeholder="Paste anon / publishable key">
+<p><button class="primary" onclick="saveSettings()">Save settings in browser</button></p><div class="out" id="setOut"></div>
+<h3>Database table needed</h3><div class="out">Run supabase.sql in Supabase SQL Editor once.</div></section>
+</main>
+<script>
+const cameras=["Orbit 360","Dolly zoom","Crane up","Drone flyover","FPV chase","Handheld UGC","Slow push-in","Whip pan","Low angle hero","Top-down flat lay","Tracking side shot","Close-up reveal","Bullet time freeze","Crash zoom","Dutch tilt","POV walk","Arc left","Arc right","Pull-back reveal","Rack focus","360 spin product","Selfie vlog","Over-shoulder","Wide establishing","Macro detail","Parallax slide","Shake impact","Smooth gimbal walk","Zoom out sky","Follow from behind","Circle product","Tilt up building"];
+const tabs=[["studio","Studio"],["storyboard","Storyboard"],["ugc","UGC Ads"],["router","Free Router"],["settings","Supabase"]];
+const nav=document.getElementById('tabs');
+tabs.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;if(!i)b.className='active';b.onclick=()=>{tabs.forEach(([x])=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');[...nav.children].forEach(c=>c.classList.remove('active'));b.classList.add('active')};nav.appendChild(b)});
+const cam=document.getElementById('camera');cameras.forEach(c=>cam.add(new Option(c)));
+document.getElementById('presets').innerHTML=cameras.map(c=>`<div class="card preset" onclick="cam.value='${c}';buildPrompt()"><b>${c}</b><p class="small">Tap to use</p></div>`).join('');
+function buildPrompt(){
+ const p=`${scene.value}. ${character.value}. Camera: ${cam.value}, smooth cinematic movement, ${style.value} style, ${aspect.value}, ${duration.value}. Natural light, sharp detail, realistic motion, no watermark, no text, no extra fingers, keep same face and outfit.`;
+ output.textContent=p;stageText.textContent=scene.value.slice(0,70);return p}
+function copyOut(){navigator.clipboard.writeText(output.textContent);alert('Copied')}
+function makeStoryboard(){let n=+shots.value;let beats=["Hook problem","Show pain","New idea","Demo / proof","Result","Call to action","Final logo","Bonus tip","Customer smile","Before / after","Offer","End card"];
+ storyOut.textContent=Array.from({length:n},(_,i)=>`Shot ${i+1} (${beats[i]}): ${story.value} Camera: ${cameras[i%cameras.length]}. Keep same character and outfit.`).join("\n\n")}
+function makeUGC(){ugcOut.textContent=`HOOK (0-3s): Stop losing buyers.\nPROBLEM: ${problem.value}.\nSOLUTION: ${product.value} replies fast and follows up for you.\nPROOF DEMO: Show enquiry, instant reply, booking saved.\nCTA: ${cta.value}.\n\nFilming: phone selfie, eye level, captions on, speak simple and fast.`}
+const engineData=[
+["Google Flow / Veo","Best quality, audio","~5 clips/day free","https://labs.google/fx/flow"],
+["Wan 2.2 Hugging Face","Open model, commercial safer","Small daily GPU","https://huggingface.co/spaces"],
+["Kling free","Good motion","Watermark / limits","https://klingai.com"],
+["Hailuo free","Fast drafts","Daily credits","https://hailuoai.video"],
+["Dreamina / Seedance","Social drafts","Watermark free","https://dreamina.capcut.com"],
+["CapCut","Edit, captions, export","Free app","https://www.capcut.com"]];
+function route(){let dry=JSON.parse(localStorage.dry||"[]");
+ engines.innerHTML=engineData.map((e,i)=>`<div class="card"><h3>${i+1}. ${e[0]} ${dry.includes(e[0])?"— DRY":""}</h3><p>${e[1]}</p><p class="small">${e[2]}</p><p><a style="color:#93c5fd" target="_blank" href="${e[3]}">Open tool</a></p><button onclick="markDry('${e[0]}')">Mark dry today</button></div>`).join('')}
+function markDry(n){let d=JSON.parse(localStorage.dry||"[]");if(!d.includes(n))d.push(n);localStorage.dry=JSON.stringify(d);route()}
+function saveSettings(){localStorage.sbUrl=sbUrl.value;localStorage.sbKey=sbKey.value;setOut.textContent="Saved in this browser. For Vercel, also add same values in Project Settings > Environment Variables."}
+sbUrl.value=localStorage.sbUrl||sbUrl.value;sbKey.value=localStorage.sbKey||"";
+async function saveProject(){let prompt=buildPrompt();let item={title:scene.value.slice(0,80),prompt,created_at:new Date().toISOString()};
+ let local=JSON.parse(localStorage.projects||"[]");local.push(item);localStorage.projects=JSON.stringify(local);
+ if(sbKey.value&&window.supabase){try{let db=supabase.createClient(sbUrl.value,sbKey.value);let r=await db.from('projects').insert({title:item.title,prompt:item.prompt});output.textContent+=r.error?`\n\nSaved in browser. Supabase: ${r.error.message}`:"\n\nSaved to Supabase ✅"}catch(e){output.textContent+="\n\nSaved in browser. Supabase error."}}
+ else output.textContent+="\n\nSaved in browser. Add Supabase anon key in Supabase tab to save online."}
+buildPrompt();route();
+</script></body></html>
