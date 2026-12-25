@@ -49,6 +49,16 @@ textarea{min-height:90px}.out{white-space:pre-wrap;background:#070c1d;padding:14
 <label>Job type</label><select id="job"><option>Best quality</option><option>Client-safe / commercial</option><option>Talking / lipsync</option><option>Fast draft</option></select>
 <p><button class="primary" onclick="route()">Find route</button></p><div class="grid" id="engines"></div></section>
 
+<section id="hybrid" class="hidden"><h2>Hybrid Studio — Higgsfield-level, $0</h2>
+<p class="small">Hero shots (face, dialogue) → Google Flow/Veo free daily. Fill/B-roll/product → Wan 2.2 / LTX on Kaggle or Hugging Face. Talking fixes → MuseTalk/LatentSync. Polish → SeedVR2/Real-ESRGAN upscale, RIFE smooth motion, Kokoro/F5 voice, captions.</p>
+<label>Video idea</label><textarea id="hIdea">60s comedy: Nigerian student builds AI video app at midnight, network dies, NEPA takes light, app goes live</textarea>
+<div class="grid"><div><label>Shots</label><input id="hShots" type="number" value="6" min="2" max="12"></div>
+<div><label>Dialogue line</label><input id="hLine" value="Tonight, I build an AI video app. No laptop. One phone. Zero budget."></div></div>
+<p><button class="primary" onclick="makeHybrid()">Build hybrid plan + prompts</button> <button onclick="navigator.clipboard.writeText(hOut.textContent);alert('Copied')">Copy all</button></p>
+<div class="out" id="hOut"></div>
+<h3>Quality checklist</h3><div class="out">☐ Face/hands clean  ☐ Same character/outfit every shot  ☐ Smooth motion, no morphing  ☐ Audio/lip-sync matches  ☐ No watermark, commercial-safe engine noted  ☐ 1080x1920, 24-30fps  ☐ Captions readable on phone</div>
+<h3>Free GPU</h3><p class="small">Kaggle ~30 GPU-hrs/week (Wan/LTX batch), Colab T4, Hugging Face ZeroGPU short bursts. Notebook templates in repo: notebooks/</p></section>
+
 <section id="settings" class="hidden"><h2>Supabase settings</h2>
 <p class="small">Project URL is filled. Paste publishable / anon key only. Never paste secret key here.</p>
 <label>NEXT_PUBLIC_SUPABASE_URL</label><input id="sbUrl" value="https://qooprspkiuugigicbmgp.supabase.co">
@@ -58,7 +68,7 @@ textarea{min-height:90px}.out{white-space:pre-wrap;background:#070c1d;padding:14
 </main>
 <script>
 const cameras=["Orbit 360","Dolly zoom","Crane up","Drone flyover","FPV chase","Handheld UGC","Slow push-in","Whip pan","Low angle hero","Top-down flat lay","Tracking side shot","Close-up reveal","Bullet time freeze","Crash zoom","Dutch tilt","POV walk","Arc left","Arc right","Pull-back reveal","Rack focus","360 spin product","Selfie vlog","Over-shoulder","Wide establishing","Macro detail","Parallax slide","Shake impact","Smooth gimbal walk","Zoom out sky","Follow from behind","Circle product","Tilt up building"];
-const tabs=[["studio","Studio"],["storyboard","Storyboard"],["ugc","UGC Ads"],["router","Free Router"],["settings","Supabase"]];
+const tabs=[["studio","Studio"],["hybrid","Hybrid Studio"],["storyboard","Storyboard"],["ugc","UGC Ads"],["router","Free Router"],["settings","Supabase"]];
 const nav=document.getElementById('tabs');
 tabs.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;if(!i)b.className='active';b.onclick=()=>{tabs.forEach(([x])=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');[...nav.children].forEach(c=>c.classList.remove('active'));b.classList.add('active')};nav.appendChild(b)});
 const cam=document.getElementById('camera');cameras.forEach(c=>cam.add(new Option(c)));
@@ -86,5 +96,8 @@ async function saveProject(){let prompt=buildPrompt();let item={title:scene.valu
  let local=JSON.parse(localStorage.projects||"[]");local.push(item);localStorage.projects=JSON.stringify(local);
  if(sbKey.value&&window.supabase){try{let db=supabase.createClient(sbUrl.value,sbKey.value);let r=await db.from('projects').insert({title:item.title,prompt:item.prompt});output.textContent+=r.error?`\n\nSaved in browser. Supabase: ${r.error.message}`:"\n\nSaved to Supabase ✅"}catch(e){output.textContent+="\n\nSaved in browser. Supabase error."}}
  else output.textContent+="\n\nSaved in browser. Add Supabase anon key in Supabase tab to save online."}
-buildPrompt();route();
+function makeHybrid(){let n=+hShots.value,types=["HERO face/dialogue → Flow/Veo","FILL B-roll → Wan/LTX Kaggle","HERO reaction → Flow/Veo","FILL product/room → Wan/LTX","TALKING fix → MuseTalk/LatentSync","HERO ending → Flow/Veo"];
+let shots=Array.from({length:n},(_,i)=>`SHOT ${i+1} [${types[i%types.length]}] Camera: ${cameras[i%cameras.length]}\nScene: ${hIdea.value}. ${character.value}.`);
+hOut.textContent=shots.join("\n\n")+`\n\nFLOW/VEO PROMPT (hero): ${hIdea.value}. ${character.value}. Character says: "${hLine.value}" Natural Nigerian English, lip-sync, room sound, cinematic light, 9:16, no text/watermark.\n\nWAN/LTX PROMPT (fill): ${hIdea.value}. ${character.value}. Smooth camera move, realistic motion. Negative: morphing face, extra fingers, blurry, watermark, text. Seed fixed per character, 720p then upscale.\n\nPOLISH: SeedVR2/Real-ESRGAN upscale → RIFE 2x frames → Kokoro/F5 voice if needed → MuseTalk/LatentSync lip fix → captions → export 1080x1920.`}
+buildPrompt();route();makeHybrid();
 </script></body></html>
