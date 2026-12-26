@@ -1,103 +1,165 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clone Studio — Free AI Video</title>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SoulFrame — free AI video studio. Build cinematic shots, route to free engines, no credits.">
+<title>SoulFrame — Free AI Video Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0b1020;color:#eef2ff}
-header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:#111936;position:sticky;top:0;z-index:5}
-h1{margin:0;font-size:24px}.badge{background:#22c55e;color:#04120a;padding:5px 10px;border-radius:999px;font-weight:700}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px}button{background:#24315f;color:white;border:1px solid #3b4a85;padding:10px 14px;border-radius:10px;cursor:pointer}
-button.active,button.primary{background:#7c3aed}main{padding:0 20px 40px;max-width:1180px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{background:#151f42;border:1px solid #2a3868;border-radius:16px;padding:16px}
-label{display:block;margin:12px 0 5px;color:#b9c4ff}input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #34457c;background:#0d1530;color:white}
-textarea{min-height:90px}.out{white-space:pre-wrap;background:#070c1d;padding:14px;border-radius:12px;min-height:100px}
-.preset{cursor:pointer}.preset:hover{border-color:#8b5cf6}.small{color:#aab6e8;font-size:14px}.hidden{display:none}
-.stage{height:320px;border-radius:18px;background:linear-gradient(135deg,#312e81,#db2777,#f59e0b);display:flex;align-items:end;padding:20px;font-size:28px;font-weight:800;overflow:hidden}
-@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.18)}}.anim{animation:zoom 5s ease-in-out infinite alternate}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0d1730;color:#eef2ff}
+header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:#16254b;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:24px;letter-spacing:.5px}h1 span{color:#f5b942}
+.badge{background:#22c55e;color:#04120a;padding:5px 10px;border-radius:999px;font-weight:700;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;max-width:1100px;margin:auto}
+button{background:#24315f;color:#fff;border:1px solid #3b4a85;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:15px}
+button.active,button.primary{background:#7c3aed;border-color:#7c3aed}
+main{padding:0 20px 48px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:#16254b;border:1px solid #2a3868;border-radius:16px;padding:16px}
+label{display:block;margin:12px 0 5px;color:#b9c4ff;font-size:14px}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #34457c;background:#0d1730;color:#fff;font-size:15px}
+textarea{min-height:84px}.out{white-space:pre-wrap;background:#070c1d;padding:14px;border-radius:12px;min-height:90px;line-height:1.5}
+.preset{cursor:pointer}.preset:hover,.preset.sel{border-color:#f5b942}
+.small{color:#aab6e8;font-size:14px;line-height:1.5}.hidden{display:none}
+.stage{position:relative;height:300px;border-radius:18px;background:linear-gradient(135deg,#312e81,#db2777,#f59e0b);overflow:hidden}
+.stage .shot{position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px;font-size:26px;font-weight:800}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.15)}}
+.anim{animation:zoom 5s ease-in-out infinite alternate}
+.ailabel{position:absolute;background:rgba(0,0,0,.45);color:#fff;padding:2px 8px;border-radius:6px;font-size:12px;z-index:2}
+a{color:#f5b942}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.shotitem{background:#0d1730;border:1px solid #2a3868;border-radius:10px;padding:10px;margin:8px 0}
+footer{padding:20px;text-align:center;color:#8fa0d8;font-size:13px}
 </style></head><body>
-<header><h1>🎬 Clone Studio</h1><span class="badge">$0 • No credits</span></header>
+<header><h1>Soul<span>Frame</span></h1><span class="badge">$0 &bull; No credits</span></header>
 <nav id="tabs"></nav>
 <main>
 <section id="studio">
-<div class="stage"><div id="stageText" class="anim">Your shot here</div></div>
-<label>Scene / idea</label><textarea id="scene">A young man walks through Kaduna market at golden hour, smiling at camera</textarea>
+<div class="stage"><div class="ailabel" id="aiLabel">AI</div><div class="shot anim" id="stageText">Your shot here</div></div>
+<label>Scene / idea</label>
+<textarea id="scene">A young man walks through Kaduna market at golden hour, smiling at camera</textarea>
 <div class="grid">
 <div><label>Camera preset</label><select id="camera"></select></div>
-<div><label>Style</label><select id="style"><option>Cinematic</option><option>UGC phone</option><option>Anime</option><option>Documentary</option><option>Music video</option></select></div>
+<div><label>Style</label><select id="style"><option>Cinematic</option><option>UGC phone</option><option>Anime</option><option>Documentary</option><option>Music video</option><option>Product ad</option></select></div>
 <div><label>Aspect</label><select id="aspect"><option>9:16 vertical</option><option>16:9 wide</option><option>1:1 square</option></select></div>
 <div><label>Duration</label><select id="duration"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></div>
+<div><label>Motion</label><select id="motion"><option>Natural, subtle</option><option>Dynamic</option><option>Slow motion</option><option>Fast cuts</option></select></div>
+<div><label>AI label position (your choice)</label><select id="labelPos" onchange="placeLabel()">
+<option value="br">Bottom right, small</option><option value="bl">Bottom left, small</option>
+<option value="tr">Top right, small</option><option value="tl">Top left, small</option>
+<option value="none">No label on preview</option></select></div>
 </div>
-<label>Character lock (Soul ID)</label><input id="character" value="Same character every shot: Nigerian man, short black hair, navy shirt, warm smile">
-<p><button class="primary" onclick="buildPrompt()">Build prompt</button> <button onclick="copyOut()">Copy prompt</button> <button onclick="saveProject()">Save to Supabase / browser</button></p>
-<div class="out" id="output">Prompt will show here.</div>
-<h2>Camera presets</h2><div class="grid" id="presets"></div>
+<label>Character lock — same person every shot</label>
+<input id="character" value="Nigerian man, short black hair, navy shirt, warm smile">
+<label>Dialogue / voice line (optional)</label>
+<input id="dialogue" placeholder="e.g. This is how we do it in Kaduna">
+<div class="row">
+<button class="primary" onclick="buildPrompt()">Build prompt</button>
+<button onclick="copyOut()">Copy prompt</button>
+<button onclick="savePrompt()">Save to library</button>
+<button onclick="addShot()">Add as storyboard shot</button>
+</div>
+<label>Ready prompt — paste into a free engine (Free Engines tab)</label>
+<div class="out" id="out">Tap Build prompt.</div>
+<p class="small">Honest note: SoulFrame builds the shot and routes you to free engines. It does not fake generation — the engine you pick makes the real video.</p>
 </section>
-
-<section id="storyboard" class="hidden"><h2>Storyboard planner</h2>
-<label>Story idea</label><textarea id="story">A shop owner loses customers from slow replies, then fixes follow-up and sales grow.</textarea>
-<label>Number of shots</label><input id="shots" type="number" value="5" min="2" max="12">
-<p><button class="primary" onclick="makeStoryboard()">Make shot list</button></p><div class="out" id="storyOut"></div></section>
-
-<section id="ugc" class="hidden"><h2>UGC / Marketing studio</h2>
-<label>Product or service</label><input id="product" value="Alderhaven follow-up system for service businesses">
-<label>Problem</label><input id="problem" value="Businesses lose ready buyers because replies are slow">
-<label>Call to action</label><input id="cta" value="Request a demo today">
-<p><button class="primary" onclick="makeUGC()">Make UGC script</button></p><div class="out" id="ugcOut"></div></section>
-
-<section id="router" class="hidden"><h2>Free engines router</h2>
-<p class="small">Pick best free tool. Mark dry when daily limit finishes. Saved in your browser.</p>
-<label>Job type</label><select id="job"><option>Best quality</option><option>Client-safe / commercial</option><option>Talking / lipsync</option><option>Fast draft</option></select>
-<p><button class="primary" onclick="route()">Find route</button></p><div class="grid" id="engines"></div></section>
-
-<section id="hybrid" class="hidden"><h2>Hybrid Studio — Higgsfield-level, $0</h2>
-<p class="small">Hero shots (face, dialogue) → Google Flow/Veo free daily. Fill/B-roll/product → Wan 2.2 / LTX on Kaggle or Hugging Face. Talking fixes → MuseTalk/LatentSync. Polish → SeedVR2/Real-ESRGAN upscale, RIFE smooth motion, Kokoro/F5 voice, captions.</p>
-<label>Video idea</label><textarea id="hIdea">60s comedy: Nigerian student builds AI video app at midnight, network dies, NEPA takes light, app goes live</textarea>
-<div class="grid"><div><label>Shots</label><input id="hShots" type="number" value="6" min="2" max="12"></div>
-<div><label>Dialogue line</label><input id="hLine" value="Tonight, I build an AI video app. No laptop. One phone. Zero budget."></div></div>
-<p><button class="primary" onclick="makeHybrid()">Build hybrid plan + prompts</button> <button onclick="navigator.clipboard.writeText(hOut.textContent);alert('Copied')">Copy all</button></p>
-<div class="out" id="hOut"></div>
-<h3>Quality checklist</h3><div class="out">☐ Face/hands clean  ☐ Same character/outfit every shot  ☐ Smooth motion, no morphing  ☐ Audio/lip-sync matches  ☐ No watermark, commercial-safe engine noted  ☐ 1080x1920, 24-30fps  ☐ Captions readable on phone</div>
-<h3>Free GPU</h3><p class="small">Kaggle ~30 GPU-hrs/week (Wan/LTX batch), Colab T4, Hugging Face ZeroGPU short bursts. Notebook templates in repo: notebooks/</p></section>
-
-<section id="settings" class="hidden"><h2>Supabase settings</h2>
-<p class="small">Project URL is filled. Paste publishable / anon key only. Never paste secret key here.</p>
-<label>NEXT_PUBLIC_SUPABASE_URL</label><input id="sbUrl" value="https://qooprspkiuugigicbmgp.supabase.co">
-<label>NEXT_PUBLIC_SUPABASE_ANON_KEY</label><input id="sbKey" placeholder="Paste anon / publishable key">
-<p><button class="primary" onclick="saveSettings()">Save settings in browser</button></p><div class="out" id="setOut"></div>
-<h3>Database table needed</h3><div class="out">Run supabase.sql in Supabase SQL Editor once.</div></section>
+<section id="presets" class="hidden">
+<p class="small">Tap a preset to load it into Studio.</p>
+<div class="grid" id="presetGrid"></div>
+</section>
+<section id="router" class="hidden">
+<p class="small">Free engines, best job first. Hero/face shots go to Flow/Veo. Fill and B-roll go to Wan/LTX. Track today's use so you never hit a wall mid-project.</p>
+<div class="grid" id="engineGrid"></div>
+</section>
+<section id="storyboard" class="hidden">
+<p class="small">Build shots in Studio, add them here, then export the full plan.</p>
+<div id="shots"></div>
+<div class="row"><button class="primary" onclick="exportBoard()">Copy full storyboard</button>
+<button onclick="clearBoard()">Clear</button></div>
+<div class="out" id="boardOut" style="margin-top:12px">No shots yet.</div>
+</section>
+<section id="ugc" class="hidden">
+<label>Product / offer</label><input id="product" placeholder="e.g. Solar lamp for small shops">
+<label>Who is it for?</label><input id="audience" placeholder="e.g. Shop owners tired of generator costs">
+<div class="row"><button class="primary" onclick="buildUGC()">Build UGC script</button>
+<button onclick="copyText('ugcOut')">Copy script</button></div>
+<div class="out" id="ugcOut" style="margin-top:12px">Your 30-second script will appear here.</div>
+</section>
+<section id="library" class="hidden">
+<p class="small">Saved on this phone/browser only. No account, no upload.</p>
+<div id="lib"></div>
+</section>
 </main>
+<footer>SoulFrame — your studio, free forever. No login yet.</footer>
 <script>
-const cameras=["Orbit 360","Dolly zoom","Crane up","Drone flyover","FPV chase","Handheld UGC","Slow push-in","Whip pan","Low angle hero","Top-down flat lay","Tracking side shot","Close-up reveal","Bullet time freeze","Crash zoom","Dutch tilt","POV walk","Arc left","Arc right","Pull-back reveal","Rack focus","360 spin product","Selfie vlog","Over-shoulder","Wide establishing","Macro detail","Parallax slide","Shake impact","Smooth gimbal walk","Zoom out sky","Follow from behind","Circle product","Tilt up building"];
-const tabs=[["studio","Studio"],["hybrid","Hybrid Studio"],["storyboard","Storyboard"],["ugc","UGC Ads"],["router","Free Router"],["settings","Supabase"]];
-const nav=document.getElementById('tabs');
-tabs.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;if(!i)b.className='active';b.onclick=()=>{tabs.forEach(([x])=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');[...nav.children].forEach(c=>c.classList.remove('active'));b.classList.add('active')};nav.appendChild(b)});
-const cam=document.getElementById('camera');cameras.forEach(c=>cam.add(new Option(c)));
-document.getElementById('presets').innerHTML=cameras.map(c=>`<div class="card preset" onclick="cam.value='${c}';buildPrompt()"><b>${c}</b><p class="small">Tap to use</p></div>`).join('');
-function buildPrompt(){
- const p=`${scene.value}. ${character.value}. Camera: ${cam.value}, smooth cinematic movement, ${style.value} style, ${aspect.value}, ${duration.value}. Natural light, sharp detail, realistic motion, no watermark, no text, no extra fingers, keep same face and outfit.`;
- output.textContent=p;stageText.textContent=scene.value.slice(0,70);return p}
-function copyOut(){navigator.clipboard.writeText(output.textContent);alert('Copied')}
-function makeStoryboard(){let n=+shots.value;let beats=["Hook problem","Show pain","New idea","Demo / proof","Result","Call to action","Final logo","Bonus tip","Customer smile","Before / after","Offer","End card"];
- storyOut.textContent=Array.from({length:n},(_,i)=>`Shot ${i+1} (${beats[i]}): ${story.value} Camera: ${cameras[i%cameras.length]}. Keep same character and outfit.`).join("\n\n")}
-function makeUGC(){ugcOut.textContent=`HOOK (0-3s): Stop losing buyers.\nPROBLEM: ${problem.value}.\nSOLUTION: ${product.value} replies fast and follows up for you.\nPROOF DEMO: Show enquiry, instant reply, booking saved.\nCTA: ${cta.value}.\n\nFilming: phone selfie, eye level, captions on, speak simple and fast.`}
-const engineData=[
-["Google Flow / Veo","Best quality, audio","~5 clips/day free","https://labs.google/fx/flow"],
-["Wan 2.2 Hugging Face","Open model, commercial safer","Small daily GPU","https://huggingface.co/spaces"],
-["Kling free","Good motion","Watermark / limits","https://klingai.com"],
-["Hailuo free","Fast drafts","Daily credits","https://hailuoai.video"],
-["Dreamina / Seedance","Social drafts","Watermark free","https://dreamina.capcut.com"],
-["CapCut","Edit, captions, export","Free app","https://www.capcut.com"]];
-function route(){let dry=JSON.parse(localStorage.dry||"[]");
- engines.innerHTML=engineData.map((e,i)=>`<div class="card"><h3>${i+1}. ${e[0]} ${dry.includes(e[0])?"— DRY":""}</h3><p>${e[1]}</p><p class="small">${e[2]}</p><p><a style="color:#93c5fd" target="_blank" href="${e[3]}">Open tool</a></p><button onclick="markDry('${e[0]}')">Mark dry today</button></div>`).join('')}
-function markDry(n){let d=JSON.parse(localStorage.dry||"[]");if(!d.includes(n))d.push(n);localStorage.dry=JSON.stringify(d);route()}
-function saveSettings(){localStorage.sbUrl=sbUrl.value;localStorage.sbKey=sbKey.value;setOut.textContent="Saved in this browser. For Vercel, also add same values in Project Settings > Environment Variables."}
-sbUrl.value=localStorage.sbUrl||sbUrl.value;sbKey.value=localStorage.sbKey||"";
-async function saveProject(){let prompt=buildPrompt();let item={title:scene.value.slice(0,80),prompt,created_at:new Date().toISOString()};
- let local=JSON.parse(localStorage.projects||"[]");local.push(item);localStorage.projects=JSON.stringify(local);
- if(sbKey.value&&window.supabase){try{let db=supabase.createClient(sbUrl.value,sbKey.value);let r=await db.from('projects').insert({title:item.title,prompt:item.prompt});output.textContent+=r.error?`\n\nSaved in browser. Supabase: ${r.error.message}`:"\n\nSaved to Supabase ✅"}catch(e){output.textContent+="\n\nSaved in browser. Supabase error."}}
- else output.textContent+="\n\nSaved in browser. Add Supabase anon key in Supabase tab to save online."}
-function makeHybrid(){let n=+hShots.value,types=["HERO face/dialogue → Flow/Veo","FILL B-roll → Wan/LTX Kaggle","HERO reaction → Flow/Veo","FILL product/room → Wan/LTX","TALKING fix → MuseTalk/LatentSync","HERO ending → Flow/Veo"];
-let shots=Array.from({length:n},(_,i)=>`SHOT ${i+1} [${types[i%types.length]}] Camera: ${cameras[i%cameras.length]}\nScene: ${hIdea.value}. ${character.value}.`);
-hOut.textContent=shots.join("\n\n")+`\n\nFLOW/VEO PROMPT (hero): ${hIdea.value}. ${character.value}. Character says: "${hLine.value}" Natural Nigerian English, lip-sync, room sound, cinematic light, 9:16, no text/watermark.\n\nWAN/LTX PROMPT (fill): ${hIdea.value}. ${character.value}. Smooth camera move, realistic motion. Negative: morphing face, extra fingers, blurry, watermark, text. Seed fixed per character, 720p then upscale.\n\nPOLISH: SeedVR2/Real-ESRGAN upscale → RIFE 2x frames → Kokoro/F5 voice if needed → MuseTalk/LatentSync lip fix → captions → export 1080x1920.`}
-buildPrompt();route();makeHybrid();
+var CAMERAS=["Static locked-off","Slow push-in","Slow pull-out","Orbit left","Orbit right","Crane up","Crane down","Drone flyover","FPV dive","Handheld follow","Tracking shot","Dolly zoom (vertigo)","Whip pan","Tilt up reveal","Tilt down reveal","Low angle hero","High angle","Over-the-shoulder","POV walk","360 spin","Dutch angle","Rack focus","Zoom punch-in","Parallax slide","Arc shot","Top-down","Close-up face","Extreme close-up eyes","Wide establishing","Two-shot","Selfie UGC","Product spin"];
+var ENGINES=[
+{name:"Google Flow / Veo",job:"Hero shots, faces, dialogue",free:"~5 clips/day free",url:"https://labs.google/flow"},
+{name:"Wan 2.2 (Hugging Face)",job:"Fill shots, B-roll, products",free:"~3-5 preview clips/day",url:"https://huggingface.co/spaces"},
+{name:"LTX (Kaggle GPU)",job:"Longer fill shots + audio",free:"~30 GPU-hrs/week",url:"https://www.kaggle.com"},
+{name:"Dreamina",job:"Fast drafts",free:"Daily free credits, watermark",url:"https://dreamina.capcut.com"},
+{name:"PixVerse",job:"Fast drafts, effects",free:"Daily free credits, watermark",url:"https://app.pixverse.ai"},
+{name:"Kling",job:"Quality drafts",free:"Daily free credits, watermark",url:"https://klingai.com"}];
+var TABS=[["studio","Studio"],["presets","Presets"],["router","Free Engines"],["storyboard","Storyboard"],["ugc","UGC Script"],["library","Library"]];
+var nav=document.getElementById("tabs");
+TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];if(i===0)b.className="active";
+b.onclick=function(){TABS.forEach(function(x){document.getElementById(x[0]).classList.add("hidden")});
+document.getElementById(t[0]).classList.remove("hidden");
+nav.querySelectorAll("button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");
+if(t[0]==="library")renderLib();};nav.appendChild(b);});
+var cam=document.getElementById("camera");
+CAMERAS.forEach(function(c){var o=document.createElement("option");o.textContent=c;cam.appendChild(o);});
+var pg=document.getElementById("presetGrid");
+CAMERAS.forEach(function(c){var d=document.createElement("div");d.className="card preset";
+d.innerHTML="<strong>"+c+"</strong><p class='small'>Tap to use in Studio</p>";
+d.onclick=function(){cam.value=c;document.querySelectorAll(".preset").forEach(function(x){x.classList.remove("sel")});
+d.classList.add("sel");nav.children[0].click();buildPrompt();};pg.appendChild(d);});
+var eg=document.getElementById("engineGrid");
+ENGINES.forEach(function(e,i){var used=+localStorage.getItem("sf_used_"+i)||0;
+var d=document.createElement("div");d.className="card";
+d.innerHTML="<strong>"+e.name+"</strong><p class='small'>Best for: "+e.job+"<br>Free: "+e.free+"</p>"+
+"<p class='small'>Used today: <b id='used"+i+"'>"+used+"</b></p>"+
+"<div class='row'><a href='"+e.url+"' target='_blank' rel='noopener'><button class='primary'>Open engine</button></a>"+
+"<button onclick='bump("+i+")'>+1 used</button></div>";eg.appendChild(d);});
+function bump(i){var n=(+localStorage.getItem("sf_used_"+i)||0)+1;localStorage.setItem("sf_used_"+i,n);
+document.getElementById("used"+i).textContent=n;}
+function placeLabel(){var p=document.getElementById("labelPos").value,l=document.getElementById("aiLabel");
+l.style.display=p==="none"?"none":"block";l.style.top=l.style.bottom=l.style.left=l.style.right="auto";
+if(p[0]==="t")l.style.top="10px";else l.style.bottom="10px";
+if(p[1]==="l")l.style.left="10px";else l.style.right="10px";}
+placeLabel();
+function val(id){return document.getElementById(id).value.trim();}
+function buildPrompt(){var p=val("scene")+". Character (same in every shot): "+val("character")+
+". Camera: "+val("camera")+". Style: "+val("style")+". Motion: "+val("motion")+
+". Aspect ratio "+val("aspect")+", duration "+val("duration")+
+". Photorealistic, natural skin, realistic lighting, sharp detail, no watermark, no text overlay.";
+if(val("dialogue"))p+=" Character says: \""+val("dialogue")+"\" with natural lip sync and clear audio.";
+document.getElementById("out").textContent=p;
+document.getElementById("stageText").textContent=val("scene").slice(0,60);return p;}
+function copyText(id){var t=document.getElementById(id).textContent;
+if(navigator.clipboard)navigator.clipboard.writeText(t);alert("Copied. Paste it into your free engine.");}
+function copyOut(){copyText("out");}
+function savePrompt(){var p=buildPrompt();var lib=JSON.parse(localStorage.getItem("sf_lib")||"[]");
+lib.unshift({p:p,when:new Date().toLocaleString()});localStorage.setItem("sf_lib",JSON.stringify(lib.slice(0,50)));
+alert("Saved to Library on this device.");}
+function renderLib(){var lib=JSON.parse(localStorage.getItem("sf_lib")||"[]");
+document.getElementById("lib").innerHTML=lib.length?lib.map(function(x){
+return "<div class='shotitem'><span class='small'>"+x.when+"</span><br>"+x.p+"</div>";}).join("")
+:"<p class='small'>Nothing saved yet.</p>";}
+var board=JSON.parse(localStorage.getItem("sf_board")||"[]");
+function renderBoard(){document.getElementById("shots").innerHTML=board.map(function(s,i){
+return "<div class='shotitem'><b>Shot "+(i+1)+"</b><br>"+s+"</div>";}).join("")||"<p class='small'>No shots yet.</p>";}
+function addShot(){board.push(buildPrompt());localStorage.setItem("sf_board",JSON.stringify(board));
+renderBoard();alert("Added. See Storyboard tab.");}
+function exportBoard(){var t=board.map(function(s,i){return "SHOT "+(i+1)+"\n"+s;}).join("\n\n")||"No shots yet.";
+document.getElementById("boardOut").textContent=t;if(navigator.clipboard)navigator.clipboard.writeText(t);}
+function clearBoard(){board=[];localStorage.setItem("sf_board","[]");renderBoard();
+document.getElementById("boardOut").textContent="Cleared.";}
+renderBoard();
+function buildUGC(){var prod=val("product")||"this product",aud=val("audience")||"you";
+document.getElementById("ugcOut").textContent=
+"HOOK (0-3s): \"Stop scrolling — if you are "+aud+", watch this.\"\n"+
+"PROBLEM (3-10s): Show the daily pain, phone selfie style, real setting.\n"+
+"DEMO (10-22s): Use "+prod+" on camera. One clear result, no hype.\n"+
+"PROOF (22-27s): Before/after or number. Keep it true.\n"+
+"CTA (27-30s): \"Link is below. Try it and tell me your result.\"\n"+
+"Shot list: selfie hook, close-up demo, wide result, smiling CTA. Captions on, natural light.";}
+buildPrompt();
 </script></body></html>

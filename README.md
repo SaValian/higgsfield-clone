@@ -1,4 +1,4 @@
-# Clone Studio — Free Higgsfield-style AI Video App
+# SoulFrame — Free AI Video Studio
 
 Simple static HTML/JS app. Works on Vercel with no build step. No payment needed to start.
 
