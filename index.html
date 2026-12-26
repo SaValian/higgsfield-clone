@@ -1,165 +1,332 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SoulFrame — free AI video studio. Build cinematic shots, route to free engines, no credits.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="SoulFrame — free AI video studio. Direct cinematic shots, route to free engines, no credits.">
+<meta name="theme-color" content="#05070d">
 <title>SoulFrame — Free AI Video Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0d1730;color:#eef2ff}
-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:#16254b;position:sticky;top:0;z-index:5}
-h1{margin:0;font-size:24px;letter-spacing:.5px}h1 span{color:#f5b942}
-.badge{background:#22c55e;color:#04120a;padding:5px 10px;border-radius:999px;font-weight:700;font-size:13px}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;max-width:1100px;margin:auto}
-button{background:#24315f;color:#fff;border:1px solid #3b4a85;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:15px}
-button.active,button.primary{background:#7c3aed;border-color:#7c3aed}
-main{padding:0 20px 48px;max-width:1100px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:#16254b;border:1px solid #2a3868;border-radius:16px;padding:16px}
-label{display:block;margin:12px 0 5px;color:#b9c4ff;font-size:14px}
-input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #34457c;background:#0d1730;color:#fff;font-size:15px}
-textarea{min-height:84px}.out{white-space:pre-wrap;background:#070c1d;padding:14px;border-radius:12px;min-height:90px;line-height:1.5}
-.preset{cursor:pointer}.preset:hover,.preset.sel{border-color:#f5b942}
-.small{color:#aab6e8;font-size:14px;line-height:1.5}.hidden{display:none}
-.stage{position:relative;height:300px;border-radius:18px;background:linear-gradient(135deg,#312e81,#db2777,#f59e0b);overflow:hidden}
-.stage .shot{position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px;font-size:26px;font-weight:800}
-@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.15)}}
-.anim{animation:zoom 5s ease-in-out infinite alternate}
-.ailabel{position:absolute;background:rgba(0,0,0,.45);color:#fff;padding:2px 8px;border-radius:6px;font-size:12px;z-index:2}
-a{color:#f5b942}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.shotitem{background:#0d1730;border:1px solid #2a3868;border-radius:10px;padding:10px;margin:8px 0}
-footer{padding:20px;text-align:center;color:#8fa0d8;font-size:13px}
+:root{--bg:#05070d;--ink:#f5f7ff;--mut:#9aa3b8;--dim:#6b7389;--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--amber:#f5b942;--pink:#ec4899;--vio:#7c3aed;--grad:linear-gradient(120deg,#f5b942,#ec4899 55%,#7c3aed);--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(720px 420px at 85% -5%,rgba(124,58,237,.28),transparent 65%),radial-gradient(640px 400px at -10% 22%,rgba(236,72,153,.16),transparent 65%),radial-gradient(800px 520px at 50% 115%,rgba(245,185,66,.10),transparent 65%),#05070d}
+::selection{background:#ec4899;color:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(5,7,13,.68);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:14px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.mark{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 24px rgba(236,72,153,.35)}
+.mark i{width:16px;height:16px;border:2.5px solid #fff;border-radius:50%;border-top-color:transparent;transform:rotate(35deg)}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{margin-left:auto;background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.35);padding:6px 13px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+/* nav dock */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(16,19,32,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.55);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:9px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap;transition:.25s}
+nav button:hover{color:#fff}
+nav button.active{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.4)}
+@media(min-width:900px){nav{bottom:auto;top:76px}}
+/* hero */
+.hero{padding:64px 0 30px;text-align:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(245,185,66,.35);background:rgba(245,185,66,.08);padding:7px 15px;border-radius:999px}
+.hero h1{font-size:clamp(42px,8.5vw,84px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:22px auto 16px;max-width:860px}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:clamp(16px,2.4vw,20px);max-width:620px;margin:0 auto}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.stats span{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--mut)}
+.stats b{color:#fff}
+/* sections */
+main{padding-bottom:130px}
+section{padding-top:34px;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.shead{margin:8px 0 20px}
+.shead h2{font-size:clamp(28px,4.5vw,40px);letter-spacing:-.03em;margin:0 0 6px}
+.shead p{color:var(--mut);margin:0;max-width:640px}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:22px;backdrop-filter:blur(10px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+label{display:block;margin:20px 0 9px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+label:first-child{margin-top:0}
+input,textarea,select{width:100%;padding:14px 16px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.32);color:#fff;font:inherit;font-size:16px;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:rgba(236,72,153,.65);outline:none}
+textarea{min-height:92px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 49%,#9aa3b8 50%),linear-gradient(-45deg,transparent 49%,#9aa3b8 50%);background-position:calc(100% - 21px) 55%,calc(100% - 15px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14.5px;font-weight:600;color:var(--mut);transition:.22s}
+.chip:hover{color:#fff;border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.chip.on{background:#fff;color:#0a0c16;border-color:#fff;box-shadow:0 8px 22px rgba(255,255,255,.16)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{padding:14px 24px;border-radius:999px;font-weight:700;font-size:15.5px;background:var(--glass2);border:1px solid var(--line);transition:.22s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.3)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 12px 30px rgba(236,72,153,.38)}
+.btn.small{padding:9px 16px;font-size:14px}
+.out{white-space:pre-wrap;background:rgba(0,0,0,.4);border:1px solid var(--line);padding:18px;border-radius:16px;min-height:96px;line-height:1.65;font-size:15.5px}
+.small{color:var(--mut);font-size:14.5px;line-height:1.6}
+.note{margin-top:16px;padding:14px 17px;border-radius:15px;background:rgba(245,185,66,.07);border:1px solid rgba(245,185,66,.22);color:#e8d9b8;font-size:14.5px;line-height:1.6}
+/* stage */
+.stagewrap{display:grid;gap:20px}
+@media(min-width:960px){.stagewrap{grid-template-columns:1.05fr 1fr;align-items:start}}
+.stage{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);aspect-ratio:9/12;max-height:640px;width:100%;margin:auto;box-shadow:0 30px 70px rgba(0,0,0,.55);transition:aspect-ratio .45s ease;background:#111}
+.stage .mesh{position:absolute;inset:-22%;background:radial-gradient(42% 42% at 24% 28%,rgba(245,185,66,.85),transparent 70%),radial-gradient(48% 48% at 78% 22%,rgba(236,72,153,.8),transparent 70%),radial-gradient(55% 55% at 62% 82%,rgba(124,58,237,.9),transparent 72%),linear-gradient(160deg,#1e1b4b,#0b1026);animation:drift 11s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1) rotate(0)}to{transform:scale(1.14) rotate(2.5deg)}}
+.stage:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),transparent 46%),linear-gradient(to bottom,rgba(0,0,0,.4),transparent 30%)}
+.stage .meta{position:absolute;top:16px;left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.rec{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.42);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+.rec i{width:8px;height:8px;border-radius:50%;background:#f43f5e;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.camtag{background:rgba(0,0,0,.42);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .shot{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;font-size:clamp(21px,3.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.22;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.stage .sub{position:absolute;left:20px;right:20px;bottom:20px;z-index:2}
+.ailabel{position:absolute;z-index:3;background:rgba(0,0,0,.45);color:#fff;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+/* preset + engine cards */
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.28s;text-align:left;width:100%}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26);box-shadow:0 22px 44px rgba(0,0,0,.45)}
+.thumb{height:104px;position:relative;display:flex;align-items:flex-end;padding:14px}
+.thumb b{font-size:30px;font-weight:800;letter-spacing:-.03em;color:rgba(255,255,255,.92)}
+.thumb span{position:absolute;top:12px;right:14px;font-size:12px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.75)}
+.cbody{padding:16px 18px 18px}
+.cbody h3{margin:0 0 5px;font-size:17.5px;letter-spacing:-.01em}
+.cbody p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.55}
+.rank{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.stepper{display:flex;align-items:center;gap:12px;margin-top:14px}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);font-size:18px;font-weight:700}
+.stepper b{font-size:17px;min-width:22px;text-align:center}
+.stepper span{color:var(--dim);font-size:13.5px}
+a{color:var(--amber);text-decoration:none}
+/* list items */
+.item{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:17px 19px;margin:12px 0;animation:rise .4s ease both}
+.item h3{margin:0 0 6px;font-size:16px}
+.item p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.item .row{margin-top:13px}
+.empty{text-align:center;padding:52px 20px;border:1.5px dashed rgba(255,255,255,.16);border-radius:var(--r);color:var(--mut)}
+.empty b{display:block;font-size:20px;color:#fff;margin-bottom:6px;letter-spacing:-.01em}
+footer{padding:10px 20px 150px;text-align:center;color:var(--dim);font-size:13.5px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:60;background:#fff;color:#0a0c16;font-weight:700;font-size:14.5px;padding:13px 22px;border-radius:999px;box-shadow:0 18px 44px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.32s;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header><h1>Soul<span>Frame</span></h1><span class="badge">$0 &bull; No credits</span></header>
-<nav id="tabs"></nav>
+<header><div class="wrap hbar">
+<div class="logo"><span class="mark"><i></i></span>Soul<span>Frame</span></div>
+<span class="badge">$0 · No credits</span>
+</div></header>
+<nav id="tabs" aria-label="SoulFrame sections"></nav>
+<div class="wrap">
+<div class="hero">
+<span class="eyebrow">Free AI Video Studio</span>
+<h1>Direct the shot.<br><em>SoulFrame builds the prompt.</em></h1>
+<p>Cinematic camera moves, one character in every shot, dialogue with lip sync — routed to the best free engine for the job. No credits. No login.</p>
+<div class="stats"><span><b>32</b> camera presets</span><span><b>6</b> free engines</span><span><b>$0</b> forever</span><span><b>~5 KB</b> page</span></div>
+</div>
 <main>
 <section id="studio">
-<div class="stage"><div class="ailabel" id="aiLabel">AI</div><div class="shot anim" id="stageText">Your shot here</div></div>
-<label>Scene / idea</label>
+<div class="shead"><h2>Studio</h2><p>Describe the moment. Pick the camera. SoulFrame writes a production-grade prompt you paste into a free engine.</p></div>
+<div class="stagewrap">
+<div class="stage" id="stage"><div class="mesh"></div>
+<div class="meta"><span class="rec"><i></i>PREVIEW</span><span class="camtag" id="camTag">Static locked-off</span></div>
+<div class="ailabel" id="aiLabel">AI</div>
+<div class="shot" id="stageText">Your shot here</div></div>
+<div class="panel">
+<label for="scene">Scene / idea</label>
 <textarea id="scene">A young man walks through Kaduna market at golden hour, smiling at camera</textarea>
-<div class="grid">
-<div><label>Camera preset</label><select id="camera"></select></div>
-<div><label>Style</label><select id="style"><option>Cinematic</option><option>UGC phone</option><option>Anime</option><option>Documentary</option><option>Music video</option><option>Product ad</option></select></div>
-<div><label>Aspect</label><select id="aspect"><option>9:16 vertical</option><option>16:9 wide</option><option>1:1 square</option></select></div>
-<div><label>Duration</label><select id="duration"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></div>
-<div><label>Motion</label><select id="motion"><option>Natural, subtle</option><option>Dynamic</option><option>Slow motion</option><option>Fast cuts</option></select></div>
-<div><label>AI label position (your choice)</label><select id="labelPos" onchange="placeLabel()">
-<option value="br">Bottom right, small</option><option value="bl">Bottom left, small</option>
-<option value="tr">Top right, small</option><option value="tl">Top left, small</option>
-<option value="none">No label on preview</option></select></div>
-</div>
-<label>Character lock — same person every shot</label>
+<label for="camera">Camera movement</label><select id="camera"></select>
+<label>Style</label><div class="chips" data-group="style"></div>
+<label>Aspect ratio</label><div class="chips" data-group="aspect"></div>
+<label>Duration</label><div class="chips" data-group="duration"></div>
+<label>Motion</label><div class="chips" data-group="motion"></div>
+<label>AI label position — your choice, kept small</label><div class="chips" data-group="labelPos"></div>
+<label for="character">Character lock — same person every shot</label>
 <input id="character" value="Nigerian man, short black hair, navy shirt, warm smile">
-<label>Dialogue / voice line (optional)</label>
+<label for="dialogue">Dialogue / voice line (optional)</label>
 <input id="dialogue" placeholder="e.g. This is how we do it in Kaduna">
+</div></div>
 <div class="row">
-<button class="primary" onclick="buildPrompt()">Build prompt</button>
-<button onclick="copyOut()">Copy prompt</button>
-<button onclick="savePrompt()">Save to library</button>
-<button onclick="addShot()">Add as storyboard shot</button>
+<button class="btn primary" onclick="buildPrompt(true)">Build prompt</button>
+<button class="btn" onclick="copyOut()">Copy prompt</button>
+<button class="btn" onclick="savePrompt()">Save to library</button>
+<button class="btn" onclick="addShot()">Add storyboard shot</button>
 </div>
-<label>Ready prompt — paste into a free engine (Free Engines tab)</label>
+<label>Ready prompt — paste into a free engine</label>
 <div class="out" id="out">Tap Build prompt.</div>
-<p class="small">Honest note: SoulFrame builds the shot and routes you to free engines. It does not fake generation — the engine you pick makes the real video.</p>
+<div class="note"><b>Honest note:</b> SoulFrame directs the shot and routes you to free engines. It does not fake generation — the engine you pick makes the real video, with real motion and sound.</div>
 </section>
 <section id="presets" class="hidden">
-<p class="small">Tap a preset to load it into Studio.</p>
+<div class="shead"><h2>Camera presets</h2><p>Thirty-two director moves. Tap one and it loads straight into Studio, prompt rebuilt.</p></div>
 <div class="grid" id="presetGrid"></div>
 </section>
 <section id="router" class="hidden">
-<p class="small">Free engines, best job first. Hero/face shots go to Flow/Veo. Fill and B-roll go to Wan/LTX. Track today's use so you never hit a wall mid-project.</p>
+<div class="shead"><h2>Free engines</h2><p>Best job first. Hero and face shots go to Flow/Veo. Fill and B-roll go to Wan/LTX. Counters reset daily so you never hit a wall mid-project.</p></div>
 <div class="grid" id="engineGrid"></div>
+<div class="note">Free limits change often. The counter is yours to tap — SoulFrame never spends a credit for you, and nothing here asks for a card.</div>
 </section>
 <section id="storyboard" class="hidden">
-<p class="small">Build shots in Studio, add them here, then export the full plan.</p>
+<div class="shead"><h2>Storyboard</h2><p>Stack your shots in order, then copy the full plan into your engine, shot by shot.</p></div>
 <div id="shots"></div>
-<div class="row"><button class="primary" onclick="exportBoard()">Copy full storyboard</button>
-<button onclick="clearBoard()">Clear</button></div>
-<div class="out" id="boardOut" style="margin-top:12px">No shots yet.</div>
+<div class="row"><button class="btn primary" onclick="exportBoard()">Copy full storyboard</button>
+<button class="btn" onclick="clearBoard()">Clear all</button></div>
+<label>Export</label><div class="out" id="boardOut">No shots yet.</div>
 </section>
 <section id="ugc" class="hidden">
-<label>Product / offer</label><input id="product" placeholder="e.g. Solar lamp for small shops">
-<label>Who is it for?</label><input id="audience" placeholder="e.g. Shop owners tired of generator costs">
-<div class="row"><button class="primary" onclick="buildUGC()">Build UGC script</button>
-<button onclick="copyText('ugcOut')">Copy script</button></div>
-<div class="out" id="ugcOut" style="margin-top:12px">Your 30-second script will appear here.</div>
+<div class="shead"><h2>UGC script</h2><p>A 30-second selling script with hook, demo, proof and call to action — plus the shot list.</p></div>
+<div class="panel">
+<label for="product">Product / offer</label><input id="product" placeholder="e.g. Solar lamp for small shops">
+<label for="audience">Who is it for?</label><input id="audience" placeholder="e.g. Shop owners tired of generator costs">
+<div class="row"><button class="btn primary" onclick="buildUGC()">Build UGC script</button>
+<button class="btn" onclick="copyText('ugcOut')">Copy script</button></div>
+</div>
+<label>Your script</label><div class="out" id="ugcOut">Your 30-second script will appear here.</div>
 </section>
 <section id="library" class="hidden">
-<p class="small">Saved on this phone/browser only. No account, no upload.</p>
+<div class="shead"><h2>Library</h2><p>Saved on this device only. No account, no upload. Load any prompt back into Studio in one tap.</p></div>
+<input id="libSearch" placeholder="Search saved prompts…" oninput="renderLib()" aria-label="Search saved prompts">
 <div id="lib"></div>
 </section>
 </main>
-<footer>SoulFrame — your studio, free forever. No login yet.</footer>
+</div>
+<footer>SoulFrame — your studio, free forever. No login yet. Built light for slow networks.</footer>
+<div id="toast" role="status"></div>
 <script>
 var CAMERAS=["Static locked-off","Slow push-in","Slow pull-out","Orbit left","Orbit right","Crane up","Crane down","Drone flyover","FPV dive","Handheld follow","Tracking shot","Dolly zoom (vertigo)","Whip pan","Tilt up reveal","Tilt down reveal","Low angle hero","High angle","Over-the-shoulder","POV walk","360 spin","Dutch angle","Rack focus","Zoom punch-in","Parallax slide","Arc shot","Top-down","Close-up face","Extreme close-up eyes","Wide establishing","Two-shot","Selfie UGC","Product spin"];
 var ENGINES=[
-{name:"Google Flow / Veo",job:"Hero shots, faces, dialogue",free:"~5 clips/day free",url:"https://labs.google/flow"},
-{name:"Wan 2.2 (Hugging Face)",job:"Fill shots, B-roll, products",free:"~3-5 preview clips/day",url:"https://huggingface.co/spaces"},
-{name:"LTX (Kaggle GPU)",job:"Longer fill shots + audio",free:"~30 GPU-hrs/week",url:"https://www.kaggle.com"},
-{name:"Dreamina",job:"Fast drafts",free:"Daily free credits, watermark",url:"https://dreamina.capcut.com"},
-{name:"PixVerse",job:"Fast drafts, effects",free:"Daily free credits, watermark",url:"https://app.pixverse.ai"},
-{name:"Kling",job:"Quality drafts",free:"Daily free credits, watermark",url:"https://klingai.com"}];
-var TABS=[["studio","Studio"],["presets","Presets"],["router","Free Engines"],["storyboard","Storyboard"],["ugc","UGC Script"],["library","Library"]];
+{name:"Google Flow / Veo",job:"Hero shots, faces, dialogue",free:"~5 clips/day free",url:"https://labs.google/flow",hue:"linear-gradient(135deg,#f59e0b,#ec4899)"},
+{name:"Wan 2.2 (Hugging Face)",job:"Fill shots, B-roll, products",free:"~3–5 preview clips/day",url:"https://huggingface.co/spaces",hue:"linear-gradient(135deg,#7c3aed,#2563eb)"},
+{name:"LTX (Kaggle GPU)",job:"Longer fill shots + audio",free:"~30 GPU-hrs/week",url:"https://www.kaggle.com",hue:"linear-gradient(135deg,#0ea5e9,#22c55e)"},
+{name:"Dreamina",job:"Fast drafts",free:"Daily free credits, watermark",url:"https://dreamina.capcut.com",hue:"linear-gradient(135deg,#ec4899,#7c3aed)"},
+{name:"PixVerse",job:"Fast drafts, effects",free:"Daily free credits, watermark",url:"https://app.pixverse.ai",hue:"linear-gradient(135deg,#f43f5e,#f59e0b)"},
+{name:"Kling",job:"Quality drafts",free:"Daily free credits, watermark",url:"https://klingai.com",hue:"linear-gradient(135deg,#14b8a6,#0ea5e9)"}];
+var GROUPS={
+style:["Cinematic","UGC phone","Anime","Documentary","Music video","Product ad"],
+aspect:["9:16 vertical","16:9 wide","1:1 square","4:5 portrait"],
+duration:["5 seconds","8 seconds","10 seconds","15 seconds"],
+motion:["Natural, subtle","Dynamic","Slow motion","Fast cuts"],
+labelPos:[["br","Bottom right"],["bl","Bottom left"],["tr","Top right"],["tl","Top left"],["none","Hidden"]]};
+var TAIL={Cinematic:"Photorealistic, natural skin, realistic lighting, shallow depth of field, sharp detail, no watermark, no text overlay.",
+"UGC phone":"Shot on a phone, natural light, real skin texture, slight handheld feel, authentic, no watermark, no text overlay.",
+Anime:"Clean anime style, expressive faces, vibrant colour, smooth line art, no watermark, no text overlay.",
+Documentary:"Observational documentary look, available light, honest colour, sharp detail, no watermark, no text overlay.",
+"Music video":"Bold music-video grade, punchy contrast, stylish lighting, sharp detail, no watermark, no text overlay.",
+"Product ad":"Studio product lighting, crisp reflections, premium commercial grade, no watermark, no text overlay."};
+var state=JSON.parse(localStorage.getItem("sf_state")||"{}");
+state.style=state.style||"Cinematic";state.aspect=state.aspect||"9:16 vertical";
+state.duration=state.duration||"5 seconds";state.motion=state.motion||"Natural, subtle";state.labelPos=state.labelPos||"br";
+function saveState(){localStorage.setItem("sf_state",JSON.stringify(state));}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastT;function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");
+clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},2600);}
+/* tabs */
+var TABS=[["studio","Studio"],["presets","Presets"],["router","Engines"],["storyboard","Storyboard"],["ugc","UGC"],["library","Library"]];
 var nav=document.getElementById("tabs");
-TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];if(i===0)b.className="active";
-b.onclick=function(){TABS.forEach(function(x){document.getElementById(x[0]).classList.add("hidden")});
-document.getElementById(t[0]).classList.remove("hidden");
-nav.querySelectorAll("button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");
-if(t[0]==="library")renderLib();};nav.appendChild(b);});
+function show(id){TABS.forEach(function(x){document.getElementById(x[0]).classList.toggle("hidden",x[0]!==id);});
+nav.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b.dataset.id===id);});
+if(id==="library")renderLib();window.scrollTo({top:0,behavior:"smooth"});}
+TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];b.dataset.id=t[0];
+if(i===0)b.className="active";b.onclick=function(){show(t[0]);};nav.appendChild(b);});
+/* camera + presets */
 var cam=document.getElementById("camera");
 CAMERAS.forEach(function(c){var o=document.createElement("option");o.textContent=c;cam.appendChild(o);});
+if(state.camera&&CAMERAS.indexOf(state.camera)>-1)cam.value=state.camera;
+cam.onchange=function(){state.camera=cam.value;saveState();buildPrompt();};
+var HUES=["linear-gradient(135deg,#f59e0b,#ec4899)","linear-gradient(135deg,#7c3aed,#ec4899)","linear-gradient(135deg,#0ea5e9,#7c3aed)","linear-gradient(135deg,#22c55e,#0ea5e9)","linear-gradient(135deg,#f43f5e,#7c3aed)","linear-gradient(135deg,#f5b942,#f43f5e)"];
 var pg=document.getElementById("presetGrid");
-CAMERAS.forEach(function(c){var d=document.createElement("div");d.className="card preset";
-d.innerHTML="<strong>"+c+"</strong><p class='small'>Tap to use in Studio</p>";
-d.onclick=function(){cam.value=c;document.querySelectorAll(".preset").forEach(function(x){x.classList.remove("sel")});
-d.classList.add("sel");nav.children[0].click();buildPrompt();};pg.appendChild(d);});
+CAMERAS.forEach(function(c,i){var d=document.createElement("button");d.className="card";
+d.innerHTML="<div class='thumb' style='background:"+HUES[i%6]+"'><span>"+String(i+1).padStart(2,"0")+"</span><b>"+esc(c.split(" ")[0])+"</b></div>"+
+"<div class='cbody'><h3>"+esc(c)+"</h3><p>Tap to load into Studio</p></div>";
+d.onclick=function(){cam.value=c;state.camera=c;saveState();show("studio");buildPrompt();toast(c+" loaded in Studio");};pg.appendChild(d);});
+/* chips */
+document.querySelectorAll("[data-group]").forEach(function(box){var g=box.dataset.group;
+GROUPS[g].forEach(function(item){var v=Array.isArray(item)?item[0]:item,l=Array.isArray(item)?item[1]:item;
+var b=document.createElement("button");b.className="chip"+(state[g]===v?" on":"");b.textContent=l;
+b.onclick=function(){state[g]=v;saveState();box.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on");});
+b.classList.add("on");placeLabel();buildPrompt();};box.appendChild(b);});});
+/* engines */
+var today=new Date().toDateString();
 var eg=document.getElementById("engineGrid");
-ENGINES.forEach(function(e,i){var used=+localStorage.getItem("sf_used_"+i)||0;
+ENGINES.forEach(function(e,i){var key="sf_used_"+i;
+if(localStorage.getItem(key+"_day")!==today){localStorage.setItem(key,0);localStorage.setItem(key+"_day",today);}
 var d=document.createElement("div");d.className="card";
-d.innerHTML="<strong>"+e.name+"</strong><p class='small'>Best for: "+e.job+"<br>Free: "+e.free+"</p>"+
-"<p class='small'>Used today: <b id='used"+i+"'>"+used+"</b></p>"+
-"<div class='row'><a href='"+e.url+"' target='_blank' rel='noopener'><button class='primary'>Open engine</button></a>"+
-"<button onclick='bump("+i+")'>+1 used</button></div>";eg.appendChild(d);});
-function bump(i){var n=(+localStorage.getItem("sf_used_"+i)||0)+1;localStorage.setItem("sf_used_"+i,n);
-document.getElementById("used"+i).textContent=n;}
-function placeLabel(){var p=document.getElementById("labelPos").value,l=document.getElementById("aiLabel");
-l.style.display=p==="none"?"none":"block";l.style.top=l.style.bottom=l.style.left=l.style.right="auto";
-if(p[0]==="t")l.style.top="10px";else l.style.bottom="10px";
-if(p[1]==="l")l.style.left="10px";else l.style.right="10px";}
-placeLabel();
+d.innerHTML="<div class='thumb' style='background:"+e.hue+"'><span>0"+(i+1)+"</span><b>"+esc(e.name.split(" ")[0])+"</b></div>"+
+"<div class='cbody'><span class='rank'>Best for</span><h3>"+esc(e.name)+"</h3><p>"+esc(e.job)+"<br>"+esc(e.free)+"</p>"+
+"<div class='stepper'><button aria-label='One less' onclick='bump("+i+",-1)'>−</button><b id='used"+i+"'>"+(+localStorage.getItem(key)||0)+"</b>"+
+"<button aria-label='One more' onclick='bump("+i+",1)'>+</button><span>used today</span></div>"+
+"<div class='row'><a href='"+e.url+"' target='_blank' rel='noopener'><button class='btn primary small'>Open engine</button></a></div></div>";
+eg.appendChild(d);});
+function bump(i,d){var key="sf_used_"+i,n=Math.max(0,(+localStorage.getItem(key)||0)+d);
+localStorage.setItem(key,n);document.getElementById("used"+i).textContent=n;}
+/* studio */
+["scene","character","dialogue"].forEach(function(id){var el=document.getElementById(id);
+if(state[id])el.value=state[id];
+el.addEventListener("input",function(){state[id]=el.value;saveState();buildPrompt();});});
 function val(id){return document.getElementById(id).value.trim();}
-function buildPrompt(){var p=val("scene")+". Character (same in every shot): "+val("character")+
-". Camera: "+val("camera")+". Style: "+val("style")+". Motion: "+val("motion")+
-". Aspect ratio "+val("aspect")+", duration "+val("duration")+
-". Photorealistic, natural skin, realistic lighting, sharp detail, no watermark, no text overlay.";
+function placeLabel(){var p=state.labelPos,l=document.getElementById("aiLabel");
+l.style.display=p==="none"?"none":"block";l.style.top=l.style.bottom=l.style.left=l.style.right="auto";
+if(p[0]==="t")l.style.top="58px";else l.style.bottom="16px";
+if(p[1]==="l")l.style.left="16px";else l.style.right="16px";}
+var RATIOS={"9:16 vertical":"9/12","16:9 wide":"16/9","1:1 square":"1/1","4:5 portrait":"4/5"};
+function buildPrompt(announce){var scene=val("scene")||"Your scene";
+var p=scene+". Character (same in every shot): "+(val("character")||"same character throughout")+
+". Camera: "+cam.value+". Style: "+state.style+". Motion: "+state.motion+
+". Aspect ratio "+state.aspect+", duration "+state.duration+". "+(TAIL[state.style]||TAIL.Cinematic);
 if(val("dialogue"))p+=" Character says: \""+val("dialogue")+"\" with natural lip sync and clear audio.";
 document.getElementById("out").textContent=p;
-document.getElementById("stageText").textContent=val("scene").slice(0,60);return p;}
+document.getElementById("stageText").textContent=scene;
+document.getElementById("camTag").textContent=cam.value+" · "+state.duration;
+document.getElementById("stage").style.aspectRatio=RATIOS[state.aspect]||"9/12";
+if(announce)toast("Prompt built — copy it into a free engine");
+return p;}
 function copyText(id){var t=document.getElementById(id).textContent;
-if(navigator.clipboard)navigator.clipboard.writeText(t);alert("Copied. Paste it into your free engine.");}
-function copyOut(){copyText("out");}
-function savePrompt(){var p=buildPrompt();var lib=JSON.parse(localStorage.getItem("sf_lib")||"[]");
-lib.unshift({p:p,when:new Date().toLocaleString()});localStorage.setItem("sf_lib",JSON.stringify(lib.slice(0,50)));
-alert("Saved to Library on this device.");}
-function renderLib(){var lib=JSON.parse(localStorage.getItem("sf_lib")||"[]");
+function done(){toast("Copied — paste it into your free engine");}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,done);
+else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");}catch(e){}ta.remove();done();}}
+function copyOut(){buildPrompt();copyText("out");}
+/* library */
+function getLib(){return JSON.parse(localStorage.getItem("sf_lib")||"[]");}
+function savePrompt(){var lib=getLib();lib.unshift({p:buildPrompt(),when:new Date().toLocaleString()});
+localStorage.setItem("sf_lib",JSON.stringify(lib.slice(0,50)));toast("Saved to your library");}
+function renderLib(){var q=(document.getElementById("libSearch").value||"").toLowerCase();
+var lib=getLib().map(function(x,i){x.i=i;return x;}).filter(function(x){return x.p.toLowerCase().indexOf(q)>-1;});
 document.getElementById("lib").innerHTML=lib.length?lib.map(function(x){
-return "<div class='shotitem'><span class='small'>"+x.when+"</span><br>"+x.p+"</div>";}).join("")
-:"<p class='small'>Nothing saved yet.</p>";}
+return "<div class='item'><h3>"+esc(x.when)+"</h3><p>"+esc(x.p)+"</p><div class='row'>"+
+"<button class='btn small primary' onclick='loadLib("+x.i+")'>Load in Studio</button>"+
+"<button class='btn small' onclick='copyLib("+x.i+")'>Copy</button>"+
+"<button class='btn small' onclick='delLib("+x.i+")'>Delete</button></div></div>";}).join("")
+:"<div class='empty'><b>Nothing here yet</b>Build a prompt in Studio and tap Save to library.</div>";}
+function loadLib(i){document.getElementById("out").textContent=getLib()[i].p;show("studio");toast("Loaded — copy it, or rebuild to tweak");}
+function copyLib(i){var t=getLib()[i].p;
+if(navigator.clipboard)navigator.clipboard.writeText(t);toast("Copied");}
+function delLib(i){var lib=getLib();lib.splice(i,1);localStorage.setItem("sf_lib",JSON.stringify(lib));renderLib();toast("Deleted");}
+/* storyboard */
 var board=JSON.parse(localStorage.getItem("sf_board")||"[]");
-function renderBoard(){document.getElementById("shots").innerHTML=board.map(function(s,i){
-return "<div class='shotitem'><b>Shot "+(i+1)+"</b><br>"+s+"</div>";}).join("")||"<p class='small'>No shots yet.</p>";}
-function addShot(){board.push(buildPrompt());localStorage.setItem("sf_board",JSON.stringify(board));
-renderBoard();alert("Added. See Storyboard tab.");}
+function saveBoard(){localStorage.setItem("sf_board",JSON.stringify(board));}
+function renderBoard(){document.getElementById("shots").innerHTML=board.length?board.map(function(s,i){
+return "<div class='item'><h3>Shot "+(i+1)+"</h3><p>"+esc(s)+"</p><div class='row'>"+
+(i>0?"<button class='btn small' onclick='moveShot("+i+",-1)'>↑ Move up</button>":"")+
+(i<board.length-1?"<button class='btn small' onclick='moveShot("+i+",1)'>↓ Move down</button>":"")+
+"<button class='btn small' onclick='dupShot("+i+")'>Duplicate</button>"+
+"<button class='btn small' onclick='delShot("+i+")'>Delete</button></div></div>";}).join("")
+:"<div class='empty'><b>No shots yet</b>Build a shot in Studio, then tap Add storyboard shot.</div>";}
+function addShot(){board.push(buildPrompt());saveBoard();renderBoard();toast("Shot "+board.length+" added to storyboard");}
+function moveShot(i,d){var t=board[i];board[i]=board[i+d];board[i+d]=t;saveBoard();renderBoard();}
+function dupShot(i){board.splice(i+1,0,board[i]);saveBoard();renderBoard();}
+function delShot(i){board.splice(i,1);saveBoard();renderBoard();toast("Shot deleted");}
 function exportBoard(){var t=board.map(function(s,i){return "SHOT "+(i+1)+"\n"+s;}).join("\n\n")||"No shots yet.";
-document.getElementById("boardOut").textContent=t;if(navigator.clipboard)navigator.clipboard.writeText(t);}
-function clearBoard(){board=[];localStorage.setItem("sf_board","[]");renderBoard();
-document.getElementById("boardOut").textContent="Cleared.";}
-renderBoard();
+document.getElementById("boardOut").textContent=t;
+if(board.length&&navigator.clipboard)navigator.clipboard.writeText(t);
+toast(board.length?"Storyboard copied":"Add a shot first");}
+function clearBoard(){board=[];saveBoard();renderBoard();
+document.getElementById("boardOut").textContent="Cleared.";toast("Storyboard cleared");}
+/* ugc */
 function buildUGC(){var prod=val("product")||"this product",aud=val("audience")||"you";
 document.getElementById("ugcOut").textContent=
-"HOOK (0-3s): \"Stop scrolling — if you are "+aud+", watch this.\"\n"+
-"PROBLEM (3-10s): Show the daily pain, phone selfie style, real setting.\n"+
-"DEMO (10-22s): Use "+prod+" on camera. One clear result, no hype.\n"+
-"PROOF (22-27s): Before/after or number. Keep it true.\n"+
-"CTA (27-30s): \"Link is below. Try it and tell me your result.\"\n"+
-"Shot list: selfie hook, close-up demo, wide result, smiling CTA. Captions on, natural light.";}
-buildPrompt();
+"HOOK (0–3s): \"Stop scrolling — if you are "+aud+", watch this.\"\n"+
+"PROBLEM (3–10s): Show the daily pain, phone selfie style, real setting.\n"+
+"DEMO (10–22s): Use "+prod+" on camera. One clear result, no hype.\n"+
+"PROOF (22–27s): Before/after or a true number. Keep it honest.\n"+
+"CTA (27–30s): \"Link is below. Try it and tell me your result.\"\n"+
+"Shot list: selfie hook, close-up demo, wide result, smiling CTA. Captions on, natural light.";
+toast("UGC script ready");}
+placeLabel();renderBoard();buildPrompt();
 </script></body></html>
