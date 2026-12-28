@@ -31,7 +31,9 @@ nav button{padding:9px 15px;border-radius:999px;font-size:14px;font-weight:700;c
 nav button:hover{color:var(--ink)}
 nav button.active{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(47,75,255,.34)}
 @media(min-width:900px){nav{bottom:auto;top:76px}}
-.hero{padding:66px 0 30px;text-align:center}
+.hero{padding:66px 0 30px;text-align:center;transition:padding .35s cubic-bezier(.22,1,.36,1)}
+.hero.compact{padding:22px 0 2px}.hero.compact h1{font-size:clamp(28px,5vw,40px);margin:12px auto 0}.hero.compact p,.hero.compact .stats{display:none}
+section{scroll-margin-top:150px}
 .eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--acc2);border:1px solid #ccd6ff;background:var(--accsoft);padding:7px 15px;border-radius:999px}
 .hero h1{font-size:clamp(42px,8.5vw,84px);line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:22px auto 16px;max-width:860px}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -88,6 +90,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 49%,va
 .cbody{padding:16px 18px 18px}
 .cbody h3{margin:0 0 5px;font-size:17.5px;font-weight:800;letter-spacing:-.015em}
 .cbody p{margin:0;color:var(--mut);font-weight:500;font-size:14.5px;line-height:1.55}
+.sample{display:inline-block;background:var(--accsoft);color:var(--acc2);border:1px solid #ccd6ff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:8px;vertical-align:2px}
 .rank{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
 .stepper{display:flex;align-items:center;gap:12px;margin-top:14px}
 .stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#f7f8fa;font-size:18px;font-weight:800;transition:.25s}
@@ -112,7 +115,7 @@ footer{padding:10px 20px 150px;text-align:center;color:var(--dim);font-weight:60
 </div></header>
 <nav id="tabs" aria-label="SoulFrame sections"></nav>
 <div class="wrap">
-<div class="hero">
+<div class="hero" id="hero">
 <span class="eyebrow">Free AI Video Studio</span>
 <h1>Direct the shot.<br><em>SoulFrame builds the prompt.</em></h1>
 <p>Cinematic camera moves, one character in every shot, dialogue with lip sync — routed to the best free engine for the job. No credits. No login.</p>
@@ -160,14 +163,14 @@ footer{padding:10px 20px 150px;text-align:center;color:var(--dim);font-weight:60
 <div class="note">Free limits change often. The counter is yours to tap — SoulFrame never spends a credit for you, and nothing here asks for a card.</div>
 </section>
 <section id="storyboard" class="hidden">
-<div class="shead"><h2>Storyboard</h2><p>Stack your shots in order, then copy the full plan into your engine, shot by shot.</p></div>
+<div class="shead"><h2>Storyboard</h2><p>Stack your shots in order, then copy the full plan into your engine, shot by shot. Anything marked Sample is just a demo — replace it with your own shot.</p></div>
 <div id="shots"></div>
 <div class="row"><button class="btn primary" onclick="exportBoard()">Copy full storyboard</button>
 <button class="btn" onclick="clearBoard()">Clear all</button></div>
 <label>Export</label><div class="out" id="boardOut">No shots yet.</div>
 </section>
 <section id="ugc" class="hidden">
-<div class="shead"><h2>UGC script</h2><p>A 30-second selling script with hook, demo, proof and call to action — plus the shot list.</p></div>
+<div class="shead"><h2>UGC script</h2><p>A 30-second selling script: 3s hook + 7s problem + 12s demo + 5s proof + 3s call to action = 30 seconds total.</p></div>
 <div class="panel">
 <label for="product">Product / offer</label><input id="product" placeholder="e.g. Solar lamp for small shops">
 <label for="audience">Who is it for?</label><input id="audience" placeholder="e.g. Shop owners tired of generator costs">
@@ -183,7 +186,7 @@ footer{padding:10px 20px 150px;text-align:center;color:var(--dim);font-weight:60
 </section>
 </main>
 </div>
-<footer>SoulFrame — your studio, free forever. No login yet. Built light for slow networks.</footer>
+<footer>SoulFrame — your studio, free forever. No login yet. Built light for slow networks. Polish update 28 Dec 2026.</footer>
 <div id="toast" role="status"></div>
 <script>
 var CAMERAS=["Static locked-off","Slow push-in","Slow pull-out","Orbit left","Orbit right","Crane up","Crane down","Drone flyover","FPV dive","Handheld follow","Tracking shot","Dolly zoom (vertigo)","Whip pan","Tilt up reveal","Tilt down reveal","Low angle hero","High angle","Over-the-shoulder","POV walk","360 spin","Dutch angle","Rack focus","Zoom punch-in","Parallax slide","Arc shot","Top-down","Close-up face","Extreme close-up eyes","Wide establishing","Two-shot","Selfie UGC","Product spin"];
@@ -218,7 +221,7 @@ var TABS=[["studio","Studio"],["presets","Presets"],["router","Engines"],["story
 var nav=document.getElementById("tabs");
 function show(id){TABS.forEach(function(x){document.getElementById(x[0]).classList.toggle("hidden",x[0]!==id);});
 nav.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b.dataset.id===id);});
-if(id==="library")renderLib();window.scrollTo({top:0,behavior:"smooth"});}
+document.getElementById("hero").classList.toggle("compact",id!=="studio");if(id==="storyboard")renderBoard();if(id==="library")renderLib();window.scrollTo({top:0,behavior:"smooth"});}
 TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];b.dataset.id=t[0];
 if(i===0)b.className="active";b.onclick=function(){show(t[0]);};nav.appendChild(b);});
 /* camera + presets */
@@ -286,7 +289,7 @@ localStorage.setItem("sf_lib",JSON.stringify(lib.slice(0,50)));toast("Saved to y
 function renderLib(){var q=(document.getElementById("libSearch").value||"").toLowerCase();
 var lib=getLib().map(function(x,i){x.i=i;return x;}).filter(function(x){return x.p.toLowerCase().indexOf(q)>-1;});
 document.getElementById("lib").innerHTML=lib.length?lib.map(function(x){
-return "<div class='item'><h3>"+esc(x.when)+"</h3><p>"+esc(x.p)+"</p><div class='row'>"+
+return "<div class='item'><h3>"+esc(x.when)+(isSample(x.p)?"<span class='sample'>Sample</span>":"")+"</h3><p>"+esc(x.p)+"</p><div class='row'>"+
 "<button class='btn small primary' onclick='loadLib("+x.i+")'>Load in Studio</button>"+
 "<button class='btn small' onclick='copyLib("+x.i+")'>Copy</button>"+
 "<button class='btn small' onclick='delLib("+x.i+")'>Delete</button></div></div>";}).join("")
@@ -298,8 +301,11 @@ function delLib(i){var lib=getLib();lib.splice(i,1);localStorage.setItem("sf_lib
 /* storyboard */
 var board=JSON.parse(localStorage.getItem("sf_board")||"[]");
 function saveBoard(){localStorage.setItem("sf_board",JSON.stringify(board));}
-function renderBoard(){document.getElementById("shots").innerHTML=board.length?board.map(function(s,i){
-return "<div class='item'><h3>Shot "+(i+1)+"</h3><p>"+esc(s)+"</p><div class='row'>"+
+function isSample(s){return s.indexOf("Kaduna market at golden hour")>-1;}
+function boardText(){return board.map(function(s,i){return "SHOT "+(i+1)+(isSample(s)?" (SAMPLE — replace with your shot)":"")+"\n"+s;}).join("\n\n");}
+function renderBoard(){document.getElementById("boardOut").textContent=board.length?boardText():"No shots yet. Add one from Studio.";
+document.getElementById("shots").innerHTML=board.length?board.map(function(s,i){
+return "<div class='item'><h3>Shot "+(i+1)+(isSample(s)?"<span class='sample'>Sample</span>":"")+"</h3><p>"+esc(s)+"</p><div class='row'>"+
 (i>0?"<button class='btn small' onclick='moveShot("+i+",-1)'>↑ Move up</button>":"")+
 (i<board.length-1?"<button class='btn small' onclick='moveShot("+i+",1)'>↓ Move down</button>":"")+
 "<button class='btn small' onclick='dupShot("+i+")'>Duplicate</button>"+
@@ -309,12 +315,11 @@ function addShot(){board.push(buildPrompt());saveBoard();renderBoard();toast("Sh
 function moveShot(i,d){var t=board[i];board[i]=board[i+d];board[i+d]=t;saveBoard();renderBoard();}
 function dupShot(i){board.splice(i+1,0,board[i]);saveBoard();renderBoard();}
 function delShot(i){board.splice(i,1);saveBoard();renderBoard();toast("Shot deleted");}
-function exportBoard(){var t=board.map(function(s,i){return "SHOT "+(i+1)+"\n"+s;}).join("\n\n")||"No shots yet.";
+function exportBoard(){var t=board.length?boardText():"No shots yet. Add one from Studio.";
 document.getElementById("boardOut").textContent=t;
 if(board.length&&navigator.clipboard)navigator.clipboard.writeText(t);
 toast(board.length?"Storyboard copied":"Add a shot first");}
-function clearBoard(){board=[];saveBoard();renderBoard();
-document.getElementById("boardOut").textContent="Cleared.";toast("Storyboard cleared");}
+function clearBoard(){board=[];saveBoard();renderBoard();toast("Storyboard cleared");}
 /* ugc */
 function buildUGC(){var prod=val("product")||"this product",aud=val("audience")||"you";
 document.getElementById("ugcOut").textContent=
@@ -323,7 +328,7 @@ document.getElementById("ugcOut").textContent=
 "DEMO (10–22s): Use "+prod+" on camera. One clear result, no hype.\n"+
 "PROOF (22–27s): Before/after or a true number. Keep it honest.\n"+
 "CTA (27–30s): \"Link is below. Try it and tell me your result.\"\n"+
-"Shot list: selfie hook, close-up demo, wide result, smiling CTA. Captions on, natural light.";
+"Total: 3 + 7 + 12 + 5 + 3 = 30 seconds.\nShot list: selfie hook, close-up demo, wide result, smiling CTA. Captions on, natural light.";
 toast("UGC script ready");}
 placeLabel();renderBoard();buildPrompt();
 </script></body></html>
